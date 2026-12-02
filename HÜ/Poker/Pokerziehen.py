@@ -1,15 +1,15 @@
 import random
 
 
-def init():
+def init(anzahlKarten : int) -> int:
     Deck = []
-    for i in range(0, 52):
+    for i in range(0, anzahlKarten):
         Deck.append(i)
 
     return Deck
 
 
-def statsInit():
+def statsInit() -> dict[str, int]:
     stats = {}
 
     stats["RoyalFlush"] = 0
@@ -25,174 +25,167 @@ def statsInit():
     return stats
 
 
-def prozentRechnen(stats):
-    stats["RoyalFlush"] = stats["RoyalFlush"] / 1000
-    stats["StraightFlush"] = stats["StraightFlush"] / 1000
-    stats["Vierling"] = stats["Vierling"] / 1000
-    stats["FullHouse"] = stats["FullHouse"] / 1000
-    stats["Flush"] = stats["Flush"] / 1000
-    stats["Straight"] = stats["Straight"] / 1000
-    stats["Drilling"] = stats["Drilling"] / 1000
-    stats["ZweiPaar"] = stats["ZweiPaar"] / 1000
-    stats["Paar"] = stats["Paar"] / 1000
+def prozentRechnen(stats : dict[str, int], anzahlZiehungen : int) -> dict[str, float]:
+    stats["RoyalFlush"] = stats["RoyalFlush"] / anzahlZiehungen
+    stats["StraightFlush"] = stats["StraightFlush"] / anzahlZiehungen
+    stats["Vierling"] = stats["Vierling"] / anzahlZiehungen
+    stats["FullHouse"] = stats["FullHouse"] / anzahlZiehungen
+    stats["Flush"] = stats["Flush"] / anzahlZiehungen
+    stats["Straight"] = stats["Straight"] / anzahlZiehungen
+    stats["Drilling"] = stats["Drilling"] / anzahlZiehungen
+    stats["ZweiPaar"] = stats["ZweiPaar"] / anzahlZiehungen
+    stats["Paar"] = stats["Paar"] / anzahlZiehungen
 
     return stats
     
 
-def kartenZiehen(Deck):
+def kartenZiehen(Deck : int, kartenProHand : int, anzahlKarten : int) -> int:
+    a = anzahlKarten - 1 
     hand = []
-    for i in range(0, 5):
-        x = random.randint(0, 51-i)
+    for i in range(0, kartenProHand):
+        x = random.randint(0, a-i)
         hand.append(Deck[x])
-        Deck[x] = Deck[51-i]
-        Deck[51-i] = hand[i]
+        Deck[x] = Deck[a-i]
+        Deck[a-i] = hand[i]
 
     return hand
 
 
-def check_Paar(hand):
+def check_Paar(hand : int, kartenProFarbe : int) -> bool:
     for i in hand:
         for z in hand:
             if z == i:
                 break
-            if i%13 == z%13:
+            if i % kartenProFarbe == z % kartenProFarbe:
                 return True
 
     return False
 
 
-def check_Drilling(hand):
+def check_Drilling(hand : int, kartenProFarbe : int) -> bool:
     for a in hand:
         for b in hand:
             for c in hand:
                 if a == b or a == c or b == c:
                     break
-                if a%13 == b%13 == c%13:
+                if a % kartenProFarbe == b % kartenProFarbe == c % kartenProFarbe:
                     return True
 
     return False
 
 
-def check_Vierling(hand):
+def check_Vierling(hand : int, kartenProFarbe : int) -> bool:
     for a in hand:
         for b in hand:
             for c in hand:
                 for d in hand:
                     if a == b or a == c or a == d or b == c or b == d or c == d:
                         break
-                    if a%13 == b%13 == c%13 == d%13:
+                    if a % kartenProFarbe == b % kartenProFarbe == c % kartenProFarbe == d % kartenProFarbe:
                         return True
 
     return False
 
 
-def check_ZweiPaar(hand):
+def check_ZweiPaar(hand : int, kartenProFarbe : int) -> bool:
     counter = 0
     for i in hand:
         for z in hand:
             if z == i:
                 break
-            if i%13 == z%13:
+            if i % kartenProFarbe == z % kartenProFarbe:
                 counter += 1
 
-    if counter == 2:
-        return True
-    
-    return False
+    return counter == 2
 
 
-def check_Flush(hand):
-    farbe = hand[0] // 13
+def check_Flush(hand : int, kartenProFarbe : int) -> bool:
+    farbe = hand[0] // kartenProFarbe
 
     for i in hand:
-        if i // 13 != farbe:
+        if i // kartenProFarbe != farbe:
             return False
 
     return True
 
 
-def check_Straight(hand):
+def check_Straight(hand : int, kartenProHand : int) -> bool:
     hand.sort()
-    for i in range(1, 5):
+    for i in range(1, kartenProHand):
         if hand[i] != hand[i-1] +1:
             return False
 
     return True
 
 
-def check_FullHouse(hand):
-    if not check_Drilling(hand):
+def check_FullHouse(hand : int, kartenProFarbe : int) -> bool:
+    if not check_Drilling(hand, kartenProFarbe):
         return  False
 
     for i in hand:
         rest = []
         for a in hand:
-            if a % 13 != i %13:
+            if a % kartenProFarbe != i % kartenProFarbe:
                 rest.append(a)
 
         if len(rest) == 2:
-            return check_Paar(rest)
+            return check_Paar(rest, kartenProFarbe)
 
     return False
 
 
-def check_StraightFlush(hand):
-    if check_Flush(hand) and check_Straight(hand):
-        return True
-    return False
+def check_StraightFlush(hand : int, kartenProFarbe : int, kartenProHand : int) -> bool:
+    return True if (check_Flush(hand, kartenProFarbe) and check_Straight(hand, kartenProHand)) else False
 
 
-def check_RoyalFlush(hand):
-    if not check_Flush(hand):
+def check_RoyalFlush(hand, kartenProFarbe):
+    if not check_Flush(hand, kartenProFarbe):
         return False
 
     werte = []
     for i in hand:
-        werte.append(i%13)
+        werte.append(i % kartenProFarbe)
 
     werte.sort()
-    if werte == [8, 9, 10, 11, 12]:
-        return True
-
-    return False
+    return werte == [8, 9, 10, 11, 12]
 
 
-def spielen():
-    Deck = init()
+def spielen(anzahlZiehungen : int, anzahlKarten : int, kartenProHand : int, kartenProFarbe : int) -> None:
+    Deck = init(anzahlKarten)
     stats = statsInit()
 
-    for i in range (0, 100000):
-        hand = kartenZiehen(Deck)
-        if check_RoyalFlush(hand):
+    for i in range (0, anzahlZiehungen):
+        hand = kartenZiehen(Deck, kartenProHand, anzahlKarten)
+        if check_RoyalFlush(hand, kartenProFarbe):
             stats["RoyalFlush"] += 1
             continue
-        if check_StraightFlush(hand):
+        if check_StraightFlush(hand, kartenProFarbe, kartenProHand):
             stats["StraightFlush"] += 1
             continue
-        if check_Vierling(hand):
+        if check_Vierling(hand, kartenProFarbe):
             stats["Vierling"] += 1
             continue
-        if check_FullHouse(hand):
+        if check_FullHouse(hand, kartenProFarbe):
             stats["FullHouse"] += 1
             continue
-        if check_Flush(hand):
+        if check_Flush(hand, kartenProFarbe):
             stats["Flush"] += 1
             continue
-        if check_Straight(hand):
+        if check_Straight(hand, kartenProHand):
             stats["Straight"] += 1
             continue   
-        if check_Drilling(hand):
+        if check_Drilling(hand, kartenProFarbe):
             stats["Drilling"] += 1
             continue
-        if check_ZweiPaar(hand):
+        if check_ZweiPaar(hand, kartenProFarbe):
             stats["ZweiPaar"] += 1
             continue
-        if check_Paar(hand):
+        if check_Paar(hand, kartenProFarbe):
             stats["Paar"] += 1
             continue
 
     print(stats)
-    print(prozentRechnen(stats))
+    print(prozentRechnen(stats, anzahlZiehungen))
 
 
 
@@ -201,6 +194,11 @@ def spielen():
 
 
 if __name__ == "__main__":
-    spielen()
-
-
+    anzahlZiehungen = int(input("Wie viele Ziehungen?"))
+    anzahlKarten = 52
+    kartenProHand = 5
+    kartenProFarbe = 13
+    try:
+        spielen(anzahlZiehungen, anzahlKarten, kartenProHand, kartenProFarbe)
+    except Exception as e:
+        print(e)
