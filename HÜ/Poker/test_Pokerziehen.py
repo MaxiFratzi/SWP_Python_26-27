@@ -34,14 +34,14 @@ def test_prozentRechnen_True():
 
     ergebnis = prozentRechnen(stats, 100)
 
-    assert ergebnis["Paar"] == pytest.approx(0.25)          ## pytest.approx vergleicht kommazahlen inkl rundung
+    assert ergebnis["Paar"] == pytest.approx(0.25)  ## pytest.approx vergleicht kommazahlen inkl rundung; assert vergleicht ob True oder False
     assert ergebnis["Straight"] == pytest.approx(0.1)
     assert ergebnis["Flush"] == pytest.approx(0.0)
 
 def test_prozentRechnen_False():
     stats = statsInit()
 
-    with pytest.raises(ZeroDivisionError):  ## pytest.raises schaut ob Error der erwartete Error kommt, wenn ja dann bestanden
+    with pytest.raises(ZeroDivisionError):  ## pytest.raises schaut ob der erwartete Error kommt, wenn ja dann bestanden
         prozentRechnen(stats, 0)
 
 
@@ -50,4 +50,4 @@ def test_kartenZiehen_True():
     ergebnis = kartenZiehen(deck, 5, 52)
 
     assert len(ergebnis) == 5
-    assert len(set(ergebnis)) == 5      ## set macht doppelte weg
+    assert len(set(ergebnis)) == 5      ## set macht doppelte Zeichen weg
