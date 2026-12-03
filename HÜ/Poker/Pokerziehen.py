@@ -198,3 +198,4 @@ if __name__ == "__main__":
         spielen(anzahlZiehungen, anzahlKarten, kartenProHand, kartenProFarbe)
     except Exception as e:
         print(f"Fehler: {e}")
+        sys.exit(1)
