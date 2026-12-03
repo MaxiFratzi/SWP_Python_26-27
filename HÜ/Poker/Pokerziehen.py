@@ -194,11 +194,11 @@ def spielen(anzahlZiehungen : int, anzahlKarten : int, kartenProHand : int, kart
 
 
 if __name__ == "__main__":
-    anzahlZiehungen = int(input("Wie viele Ziehungen?"))
     anzahlKarten = 52
     kartenProHand = 5
     kartenProFarbe = 13
     try:
+        anzahlZiehungen = int(input("Wie viele Ziehungen?"))
         spielen(anzahlZiehungen, anzahlKarten, kartenProHand, kartenProFarbe)
     except Exception as e:
         print(e)
